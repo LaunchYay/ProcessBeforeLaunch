@@ -100,7 +100,7 @@ $t=$templates->get('basic-page'); $fg=$t->fieldgroup;
 $modules->install('FieldtypeRepeater'); $modules->install('PagePathHistory');
 function add($name,$type,$fg,$more=array()){ $f=new Field(); $f->type=wire('modules')->get($type); $f->name=$name; $f->label=ucfirst($name); foreach($more as $k=>$v) $f->set($k,$v); $f->save(); $fg->add($f); $fg->save(); return $f; }
 add('body','FieldtypeTextarea',$fg,array('contentType'=>1)); add('notes','FieldtypeTextarea',$fg); add('site','FieldtypeURL',$fg); add('photos','FieldtypeImage',$fg,array('extensions'=>'jpg png','maxFiles'=>0));
-$r=add('parts','FieldtypeRepeater',$fg); $rt=$r->type->_getRepeaterTemplate($r); $rt->fieldgroup->add($fields->get('body')); $rt->fieldgroup->save();
+$r=add('parts','FieldtypeRepeater',$fg); $rt=(function($r) { return $this->getRepeaterTemplate($r); })->call($r->type, $r); $rt->fieldgroup->add($fields->get('body')); $rt->fieldgroup->save();
 $t2=new Template(); $f2=new Fieldgroup(); $f2->name='block'; $f2->add($fields->get('title')); $f2->save(); $t2->name='block'; $t2->fieldgroup=$f2; $t2->save();
 $t3=new Template(); $f3=new Fieldgroup(); $f3->name='shop'; $f3->add($fields->get('title')); $f3->save(); $t3->name='shop'; $t3->fieldgroup=$f3; $t3->urlSegments=1; $t3->allowPageNum=1; $t3->save(); copy($config->paths->templates.'basic-page.php',$config->paths->templates.'shop.php');
 function page_($title,$more=array(),$template='basic-page',$status=1){ $p=new Page(); $p->template=$template; $p->parent=wire('pages')->get('/'); $p->title=$title; $p->status=$status; $p->save(); foreach($more as $k=>$v) $p->set($k,$v); $p->save(); return $p; }
@@ -131,7 +131,7 @@ $roles->get('guest')->of(false); $g=$roles->get('guest'); $g->of(false); $g->add
     want(rows, 'fine', 'Host names : harbour.org')
     want(rows, 'look', 'Rope &lt;b&gt;&amp; &quot;tar&quot;')
     links = ' '.join(t for l, t in rows if t.startswith('Mend Links')); n = links.count('leads to')
-    say(n == 7, 'seven wrong links and none of the right ones:', n)
+    say(n == 7, 'seven wrong links and none of the right ones:', n, '' if n == 7 else '\n     ' + '\n     '.join(links.split('leads to')))
     say(before == after, 'nothing written while reading', [a for a, b in zip(before[0].split('\n'), after[0].split('\n')) if a != b], [k for k in after[1] if before[1].get(k) != after[1][k]])
     if os.environ.get('SHOT'): shot()
 
