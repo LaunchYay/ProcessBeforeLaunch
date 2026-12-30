@@ -9,7 +9,15 @@ if [ ! -f wire/core/install.sql ]; then # newer versions install themselves from
   php install.php --json '{"dbName":"pw","dbUser":"root","dbPass":"root","dbHost":"127.0.0.1","username":"boss","userpass":"Test12345!","httpHosts":["localhost:8097","127.0.0.1:8097"],"admin_name":"processwire","timezone":"Europe/Amsterdam"}'
   exit
 fi
-for s in wire/core/install.sql site/install/install.sql; do grep -v '^---' "$s" | mysql -h127.0.0.1 -uroot -proot pw; done
+cat > /tmp/import.php <<'P'
+<?php // as install.php does it
+require 'wire/core/WireDatabaseBackup.php';
+$b = new WireDatabaseBackup();
+$b->setDatabase(new PDO('mysql:host=127.0.0.1;dbname=pw;charset=utf8mb4', 'root', 'root'));
+$ok = $b->restoreMerge('wire/core/install.sql', 'site/install/install.sql', ['findReplaceCreateTable' => ['ENGINE=MyISAM' => 'ENGINE=InnoDB', 'CHARSET=utf8;' => 'CHARSET=utf8mb4;', '(255)' => '(191)', '(250)' => '(191)']]);
+print_r($b->errors()); exit($ok ? 0 : 1);
+P
+php /tmp/import.php
 mkdir -p site/assets/{cache,logs,sessions,files}; [ -d site/install/files ] && cp -r site/install/files/. site/assets/files/
 cat >> site/config.php <<'P'
 
