@@ -30,7 +30,10 @@ jar = http.cookiejar.CookieJar(); web = urllib.request.build_opener(urllib.reque
 
 
 def get(path, **form):
-    return web.open(urllib.request.Request(B + path, urllib.parse.urlencode(form).encode() if form else None, {'User-Agent': 'smoke'}), timeout=60).read().decode()
+    try: return web.open(urllib.request.Request(B + path, urllib.parse.urlencode(form).encode() if form else None, {'User-Agent': 'smoke'}), timeout=60).read().decode()
+    except urllib.error.HTTPError as x:
+        if x.code >= 500: print(path, x.code, re.sub(r'\s+', ' ', re.sub('<[^>]+>', ' ', x.read().decode()))[-1500:], open(ERR).read()[-1500:])
+        raise
 
 
 def login():
