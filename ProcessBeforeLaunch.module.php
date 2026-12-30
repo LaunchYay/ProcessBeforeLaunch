@@ -121,7 +121,7 @@ class ProcessBeforeLaunch extends Process {
 		$config = $this->wire()->config;
 		$where = array();
 		foreach(array('install.php', 'install-config.php', 'site/install') as $file) {
-			if(file_exists($config->paths->root . $file)) $where[] = $this->thing("/$file", $this->_('delete it, only the installer needs it'));
+			if(file_exists($config->paths->root . $file)) $where[] = $this->thing("/$file:", $this->_('delete it, only the installer needs it'));
 		}
 		// The words that stand in the site profile "blank"
 		foreach(array('home.php' => 'Homepage content', '_main.php' => 'Default content') as $file => $words) {
