@@ -5,7 +5,8 @@ v=$1; f=$2
 curl -sSfL "https://github.com/processwire/processwire/archive/$v.tar.gz" | tar xz
 mv processwire-* "$f"; cd "$f"; mv site-blank site
 mysql -h127.0.0.1 -uroot -proot -e 'create database pw default character set utf8mb4'
-for s in wire/core/install.sql site/install/install.sql; do mysql -h127.0.0.1 -uroot -proot pw < "$s"; done
+core=wire/core/install.sql; [ -f $core ] || core=install/core-install.sql # moved in dev
+for s in $core site/install/install.sql; do grep -v '^---' "$s" | mysql -h127.0.0.1 -uroot -proot pw; done
 mkdir -p site/assets/{cache,logs,sessions,files}; [ -d site/install/files ] && cp -r site/install/files/. site/assets/files/
 cat >> site/config.php <<'P'
 
