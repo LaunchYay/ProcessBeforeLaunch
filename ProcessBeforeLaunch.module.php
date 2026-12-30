@@ -319,6 +319,9 @@ class ProcessBeforeLaunch extends Process {
 		$id = (int) $result['page']['id'];
 		if($result['response'] >= 400 || !$id) {
 			$page = $pages->getByPath($path, array('allowUnpublished' => true, 'allowUrlSegments' => false));
+			if(!$page->id && $this->wire()->modules->isInstalled('PagePathHistory')) { // the path finder of older versions doesn't ask it
+				$page = $this->wire()->modules->get('PagePathHistory')->getPage($path);
+			}
 			if(!$page->id) return $this->_('a page that is not there');
 			$id = $page->id;
 		}
