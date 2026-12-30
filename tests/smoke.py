@@ -90,7 +90,7 @@ try:
         except OSError: time.sleep(.2)
     login()
     print('--- a site as the installer left it'); rows = read()
-    for w in ('install.php', '/site/install', 'Homepage content', 'Debug mode : on', 'Host names : only localhost:8097'): want(rows, 'mend', w)
+    for w in ('/install.php: delete it', '/site/install:', 'Homepage content', 'Debug mode : on', 'Host names : only localhost:8097'): want(rows, 'mend', w)
     for w in ('Mail for errors', 'Address of the admin', 'Superusers without a mail address'): want(rows, 'look', w)
     for w in ('Links to pages', 'Test addresses', 'Filler text', 'Pictures and files'): want(rows, 'fine', w)
 
