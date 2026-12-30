@@ -10,10 +10,10 @@ if [ ! -f wire/core/install.sql ]; then # newer versions install themselves from
   exit
 fi
 cat > /tmp/import.php <<'P'
-<?php // as install.php does it
+<?php namespace ProcessWire; // as install.php does it
 require 'wire/core/WireDatabaseBackup.php';
 $b = new WireDatabaseBackup();
-$b->setDatabase(new PDO('mysql:host=127.0.0.1;dbname=pw;charset=utf8mb4', 'root', 'root'));
+$b->setDatabase(new \PDO('mysql:host=127.0.0.1;dbname=pw;charset=utf8mb4', 'root', 'root'));
 $ok = $b->restoreMerge('wire/core/install.sql', 'site/install/install.sql', ['findReplaceCreateTable' => ['ENGINE=MyISAM' => 'ENGINE=InnoDB', 'CHARSET=utf8;' => 'CHARSET=utf8mb4;', '(255)' => '(191)', '(250)' => '(191)']]);
 print_r($b->errors()); exit($ok ? 0 : 1);
 P
